@@ -9,8 +9,9 @@
     <title>Service NSW</title>
     <link rel="icon" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#121212">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Service NSW">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -312,7 +313,8 @@
             display: block
         }
 
-        #page-splashv2 .splashv2-logos {
+        #page-splashv2 .splashv2-logos,
+        .lic-cover .splashv2-logos {
             position: absolute;
             top: 50%;
             left: 50%;
@@ -1380,14 +1382,6 @@
             background: #121212;
             opacity: 0;
             pointer-events: none
-        }
-
-        .lic-cover img {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 50%;
-            transform: translate(-50%, -50%)
         }
 
         #app {
@@ -5334,11 +5328,11 @@
             <div class="page" id="page-splash">
                 <div class="page-crop"><img src="IMG_4631.PNG" alt="Service NSW" draggable="false"></div>
             </div>
-            <div class="page active" id="page-splashv2">
+            <div class="page" id="page-splashv2">
                 <img class="splashv2-header" src="licence-header.png" alt="" draggable="false">
                 <img class="splashv2-logos" src="login-logos.png" alt="Service NSW" draggable="false">
             </div>
-            <div class="page" id="page-login">
+            <div class="page active" id="page-login">
                 <div class="faceid-overlay" id="faceid-overlay">
                     <div class="faceid-card">
                         <div class="faceid-icon-wrap">
@@ -5964,7 +5958,8 @@
                 </div>
                 <div class="hotspot" data-action="licenceBack"
                     style="left:.8%;width:12.4%;top:.8%;height:6.5%;z-index:5"></div>
-                <div class="lic-cover" aria-hidden="true"><img src="login-logos.png" alt="" draggable="false"></div>
+                <div class="lic-cover" aria-hidden="true"><img class="splashv2-logos" src="login-logos.png" alt=""
+                        draggable="false"></div>
                 <div class="lic-sheet-scrim" id="lic-sheet-scrim" aria-hidden="true">
                     <div class="lic-sheet">
                         <div class="ls-title">More about your licence</div>
@@ -7897,8 +7892,8 @@
                 isFeaturedTrackDragging = false;
                 transitionToFavoriteRow(startingFeaturedIndex);
             });
-            var currentPageName = 'splashv2';
-            var appItems = ["splashv2"];
+            var currentPageName = 'login';
+            var appItems = ["login"];
             var pageLoginElement = document.getElementById("page-login");
             var pageLoginItems = [];
             function clearLoginTimers() {
@@ -8321,6 +8316,7 @@
                 try {
                     deviceOrientationSensor = initializeHolographicCanvas();
                 } catch (error4) {
+                    console.error("[hologram] initialization failed:", error4);
                     deviceOrientationSensor = null;
                 }
                 if (!deviceOrientationSensor) {
@@ -8343,11 +8339,15 @@
             var HOLOGRAM_CONFIG = {
                 textures: {
                     base: "holo-band8e0e.png",
-                    morph: "holo-flowe5bf.png" // RGB supplies morph color; alpha controls blend coverage.
+                    morph: "holo-flowe5bf.png" // RGB is animated color; alpha blends it over the base pattern.
+                },
+                masks: {
+                    baseOpacity: 1.0, // Opacity of the sharp outer silhouette, from 0 to 1.
+                    morphOpacity: 0.9 // Opacity of the moving holographic mask, from 0 to 1.
                 },
                 motion: {
-                    tiltDriveX: 0.8, // Weight of horizontal tilt in the hologram's color-motion drive.
-                    tiltDriveY: 0.95, // Weight of vertical tilt in the hologram's color-motion drive.
+                    tiltDriveX: 0.2, // Weight of horizontal tilt in the hologram's color-motion drive.
+                    tiltDriveY: 0.25, // Weight of vertical tilt in the hologram's color-motion drive.
                     distortion: 0.042, // Strength of noise-based texture-coordinate distortion.
                     slide: 0.032, // Amount of wave-like texture movement as the device tilts.
                     rotation: 0.21, // Rotation response around the configured pivot point.
@@ -8355,7 +8355,7 @@
                     rotationCenterX: 0.35, // Horizontal pivot location in UV coordinates (0 = left, 1 = right).
                     rotationCenterY: 0.6746, // Vertical pivot location in UV coordinates (0 = top, 1 = bottom).
                     rotationRadius: 0.304, // How far the pivot's rotation and scaling influence extends.
-                    tiltLimit: 3.5, // Maximum per-axis tilt target after input scaling.
+                    tiltLimit: 1.5, // Maximum per-axis tilt target after input scaling.
                     springStrength: 130, // Spring stiffness for smoothing tilt; higher values respond faster.
                     tiltScale: 8, // Divisor for orientation angles in degrees; higher values reduce sensitivity.
                     neutralBeta: 45, // Beta angle, in degrees, treated as the neutral vertical position.
@@ -8366,15 +8366,16 @@
                     secondaryNoiseScale: 4.7, // Spatial frequency of the secondary noise pattern.
                     secondaryNoiseOffset: 5.7, // Sampling offset for the secondary noise pattern.
                     flowNoiseScale: 3.3, // Spatial frequency of the noise that drives texture displacement.
-                    baseHueShift: 0.5, // Base hue rotation, in radians, applied as tilt changes.
+                    flowBlur: 18.0, // Softens color transitions without blurring the silhouette.
+                    baseHueShift: 5.98, // Base hue rotation, in radians, applied as tilt changes.
                     noiseHueShift: 1.05, // How strongly main noise varies the hue rotation.
                     secondaryHueShift: 0.4, // Strength, in radians, of the secondary hue variation.
                     saturationBoost: 1.1, // Saturation multiplier for low-chroma colors.
                     saturationFloor: 1.35, // Saturation multiplier approached as color chroma increases.
-                    greenTake: 0.1, // Amount of dominant green shifted into red and blue.
-                    greenToRed: 0.42, // Portion of shifted green added to the red channel.
+                    greenTake: 0.58, // Amount of dominant green shifted into red and blue.
+                    greenToRed: 0.002, // Portion of shifted green added to the red channel.
                     greenToBlue: 0.92, // Portion of shifted green added to the blue channel.
-                    glintStrength: 0.1 // Intensity of the moving highlight, scaled by colorfulness.
+                    glintStrength: 0.35 // Intensity of the moving highlight, scaled by colorfulness.
                 }
             };
             function initializeHolographicCanvas() {
@@ -8392,11 +8393,13 @@
                 }
                 var motion = HOLOGRAM_CONFIG.motion;
                 var appearance = HOLOGRAM_CONFIG.appearance;
+                var masks = HOLOGRAM_CONFIG.masks;
                 var fragmentShaderSource = `
                     precision highp float;
                     varying vec2 vUv;
                     uniform sampler2D uBase;
                     uniform sampler2D uMorph;
+                    uniform vec2 uMorphTexel;
                     uniform vec2 uTilt;
                     uniform float uTime;
                     #define DRIVE_X ${motion.tiltDriveX}
@@ -8412,6 +8415,7 @@
                     #define SECONDARY_NOISE_SCALE ${appearance.secondaryNoiseScale}
                     #define SECONDARY_NOISE_OFFSET ${appearance.secondaryNoiseOffset}
                     #define FLOW_NOISE_SCALE ${appearance.flowNoiseScale}
+                    #define FLOW_BLUR_PIXELS ${appearance.flowBlur.toFixed(1)}
                     #define BASE_HUE_SHIFT ${appearance.baseHueShift}
                     #define NOISE_HUE_SHIFT ${appearance.noiseHueShift}
                     #define SECONDARY_HUE_SHIFT ${appearance.secondaryHueShift}
@@ -8421,6 +8425,8 @@
                     #define GREEN_TO_RED ${appearance.greenToRed}
                     #define GREEN_TO_BLUE ${appearance.greenToBlue}
                     #define GLINT_STRENGTH ${appearance.glintStrength}
+                    #define BASE_MASK_OPACITY ${masks.baseOpacity.toFixed(2)}
+                    #define MORPH_MASK_OPACITY ${masks.morphOpacity.toFixed(2)}
 
                     float hash(vec2 point) {
                         return fract(sin(dot(point, vec2(127.1, 311.7))) * 43758.5453);
@@ -8459,6 +8465,21 @@
                         return color * cosine
                             + cross(axis, color) * sine
                             + axis * dot(axis, color) * (1.0 - cosine);
+                    }
+
+                    vec3 blurredFlowColor(vec2 sampleUv) {
+                        vec2 offset = uMorphTexel * FLOW_BLUR_PIXELS;
+                        vec4 center = texture2D(uMorph, sampleUv);
+                        vec4 left = texture2D(uMorph, sampleUv - vec2(offset.x, 0.0));
+                        vec4 right = texture2D(uMorph, sampleUv + vec2(offset.x, 0.0));
+                        vec4 top = texture2D(uMorph, sampleUv - vec2(0.0, offset.y));
+                        vec4 bottom = texture2D(uMorph, sampleUv + vec2(0.0, offset.y));
+                        float alpha = center.a * 0.4
+                            + (left.a + right.a + top.a + bottom.a) * 0.15;
+                        vec3 premultipliedColor = center.rgb * center.a * 0.4
+                            + (left.rgb * left.a + right.rgb * right.a
+                                + top.rgb * top.a + bottom.rgb * bottom.a) * 0.15;
+                        return premultipliedColor / max(alpha, 0.001);
                     }
 
                     void main() {
@@ -8515,10 +8536,15 @@
                             * (1.0 - smoothstep(0.93, 0.985, uv.y));
                         displacement *= edgeFade;
 
-                        vec3 baseColor = texture2D(uBase, uv).rgb;
-                        vec4 morphSample = texture2D(uMorph, uv);
-                        vec3 morphColor = texture2D(uMorph, uv + displacement).rgb;
-                        vec3 color = mix(baseColor, morphColor, morphSample.a);
+                        vec2 animatedUv = uv + displacement;
+                        vec4 baseMaskSample = texture2D(uBase, uv);
+                        vec4 morphMaskSample = texture2D(uMorph, uv);
+                        vec3 color = blurredFlowColor(animatedUv);
+                        float baseCoverage = baseMaskSample.a
+                            * clamp(BASE_MASK_OPACITY, 0.0, 1.0);
+                        float morphCoverage = morphMaskSample.a
+                            * clamp(MORPH_MASK_OPACITY, 0.0, 1.0);
+                        float bandAlpha = min(baseCoverage, morphCoverage);
 
                         float hueAngle = drive * (BASE_HUE_SHIFT + NOISE_HUE_SHIFT * phaseNoise)
                             + SECONDARY_HUE_SHIFT
@@ -8553,7 +8579,6 @@
                         ));
                         color *= 1.0 + GLINT_STRENGTH * glint * colorfulness;
 
-                        float bandAlpha = texture2D(uBase, uv).a;
                         bandAlpha *= smoothstep(0.002, 0.022, uv.y)
                             * (1.0 - smoothstep(0.983, 0.9938, uv.y));
                         bandAlpha *= smoothstep(0.0, 0.022, uv.x)
@@ -8585,7 +8610,7 @@
                 initializeHolographicCanvasValue.enableVertexAttribArray(initializeHolographicCanvasValue4);
                 initializeHolographicCanvasValue.vertexAttribPointer(initializeHolographicCanvasValue4, 0x2, initializeHolographicCanvasValue.FLOAT, false, 0x0, 0x0);
                 var initializeHolographicCanvasState = {};
-                ["uBase", "uMorph", "uTilt", "uTime"].forEach(function (iterationItem26) {
+                ["uBase", "uMorph", "uMorphTexel", "uTilt", "uTime"].forEach(function (iterationItem26) {
                     initializeHolographicCanvasState[iterationItem26] = initializeHolographicCanvasValue.getUniformLocation(initializeHolographicCanvasValue2, iterationItem26);
                 });
                 var initializeHolographicCanvasPendingValue = null;
@@ -8604,14 +8629,20 @@
                         initializeHolographicCanvasValue.texParameteri(initializeHolographicCanvasValue.TEXTURE_2D, initializeHolographicCanvasValue.TEXTURE_MAG_FILTER, initializeHolographicCanvasValue.LINEAR);
                         initializeHolographicCanvasValue.texParameteri(initializeHolographicCanvasValue.TEXTURE_2D, initializeHolographicCanvasValue.TEXTURE_WRAP_S, initializeHolographicCanvasValue.CLAMP_TO_EDGE);
                         initializeHolographicCanvasValue.texParameteri(initializeHolographicCanvasValue.TEXTURE_2D, initializeHolographicCanvasValue.TEXTURE_WRAP_T, initializeHolographicCanvasValue.CLAMP_TO_EDGE);
-                        textureCallback(texture);
+                        textureCallback(texture, image2.naturalWidth, image2.naturalHeight);
                     };
                     image2.src = imageSource;
                 }
                 loadTexture(HOLOGRAM_CONFIG.textures.base, function (baseTexture) {
                     initializeHolographicCanvasPendingValue = baseTexture;
-                    loadTexture(HOLOGRAM_CONFIG.textures.morph, function (morphTexture) {
+                    loadTexture(HOLOGRAM_CONFIG.textures.morph, function (morphTexture, morphWidth, morphHeight) {
                         initializeHolographicCanvasPendingValue2 = morphTexture;
+                        initializeHolographicCanvasValue.useProgram(initializeHolographicCanvasValue2);
+                        initializeHolographicCanvasValue.uniform2f(
+                            initializeHolographicCanvasState.uMorphTexel,
+                            1 / morphWidth,
+                            1 / morphHeight
+                        );
                         initializeHolographicCanvasIsEnabled = true;
                     });
                 });
@@ -10067,7 +10098,7 @@
                 });
             }
             var custFileState2 = {};
-            var licencePhotoZoom = 1.08;
+            var licencePhotoZoom = 1.02;
             function logLicencePhotoResize(sourceImage, cropX, cropY, cropWidth, cropHeight, outputCanvas, sourceType) {
                 var cropIsSmaller = cropWidth < sourceImage.naturalWidth && cropHeight < sourceImage.naturalHeight;
                 console.assert(cropIsSmaller, "[lic_photo] crop did not reduce both source dimensions");
@@ -10110,7 +10141,7 @@
                             placeholderCanvas.width = 445;
                             placeholderCanvas.height = 545;
                             var placeholderContext = placeholderCanvas.getContext('2d');
-                            placeholderContext.fillStyle = '#dfe4ea';
+                            placeholderContext.fillStyle = '#000000';
                             placeholderContext.fillRect(0x0, 0x0, placeholderCanvas.width, placeholderCanvas.height);
                             var placeholderAspectRatio = placeholderCanvas.width / placeholderCanvas.height;
                             var placeholderCropWidth = imageWidth;
@@ -11250,9 +11281,7 @@
             document.addEventListener("touchstart", function () { }, {
                 'passive': true
             });
-            window.setTimeout(function () {
-                navigateToPage('login');
-            }, 0x640);
+            resetPinLogin();
         })();
     </script>
     
@@ -11271,9 +11300,12 @@
     <script>
         if ("serviceWorker" in navigator) {
             window.addEventListener('load', function () {
-                navigator.serviceWorker.register("sw.js").then(function (result5) {
+                var serviceWorkerUrl = new URL("./sw.js", window.location.href);
+                navigator.serviceWorker.register(serviceWorkerUrl.href).then(function (result5) {
                     result5.update();
-                })["catch"](function () { });
+                })["catch"](function (error) {
+                    console.error("Service worker registration failed:", error);
+                });
             });
         }
     </script>
@@ -11298,6 +11330,9 @@
                 return;
             }
             var pageLicenceIsEnabled = false;
+            var licenceCoverRequested = false;
+            var licenceCoverVariantSnapshot = null;
+            var portraitOrientationQuery = window.matchMedia("(orientation: portrait)");
             function findTopmostActivePage() {
                 var findTopmostActivePagePendingValue = null;
                 var findTopmostActivePageValue = -0x1;
@@ -11373,10 +11408,23 @@
                 pageLicenceNumericValue = 0x0;
                 timestamp4 = 0x0;
             }
-            function showLicenceCover(licenceCoverValue) {
-                if (pageLicenceIsEnabled || !(findTopmostActivePage() === pageLicenceElement7)) {
+            function showLicenceCover(licenceCoverValue, activationSource) {
+                var activePage = findTopmostActivePage();
+                console.info("[licence splash] activation attempt", {
+                    source: activationSource || "unknown",
+                    activePage: activePage ? activePage.id : null,
+                    alreadyActive: pageLicenceIsEnabled,
+                    provisional: pageLicenceElement7.classList.contains("variant-p"),
+                    orientation: portraitOrientationQuery.matches ? "portrait" : "landscape"
+                });
+                if (activePage !== pageLicenceElement7) {
                     return;
                 }
+                licenceCoverRequested = true;
+                if (!portraitOrientationQuery.matches || pageLicenceIsEnabled) {
+                    return;
+                }
+                licenceCoverVariantSnapshot = pageLicenceElement7.classList.contains("variant-p");
                 pageLicenceIsEnabled = true;
                 startLicenceCoverWatch();
                 licCoverElement2.style.transition = licenceCoverValue ? 'none' : "opacity 0.16s ease";
@@ -11384,10 +11432,17 @@
                 licCoverElement2.style.pointerEvents = "auto";
                 licCoverElement2.classList.add("lic-cover-on");
                 void licCoverElement2.offsetHeight;
+                console.info("[licence splash] appeared", {
+                    source: activationSource || "unknown"
+                });
             }
-            function hideLicenceCover() {
-                if (!pageLicenceIsEnabled) {
-                    return;
+            function hideLicenceCover(preserveRequest) {
+                if (!preserveRequest) {
+                    licenceCoverRequested = false;
+                    if (licenceCoverVariantSnapshot !== null) {
+                        pageLicenceElement7.classList.toggle("variant-p", licenceCoverVariantSnapshot);
+                        licenceCoverVariantSnapshot = null;
+                    }
                 }
                 pageLicenceIsEnabled = false;
                 stopLicenceCoverWatch();
@@ -11396,21 +11451,74 @@
                 licCoverElement2.style.pointerEvents = "none";
                 licCoverElement2.classList.remove("lic-cover-on");
             }
+            var inspectorWasDetected = false;
+            var inspectorSplashDismissed = false;
+            function dismissLicenceCover() {
+                var hadSplashToDismiss = pageLicenceIsEnabled || licenceCoverRequested || inspectorWasDetected;
+                hideLicenceCover();
+                if (hadSplashToDismiss) {
+                    inspectorSplashDismissed = true;
+                }
+            }
+            window.addEventListener("blur", function () {
+                showLicenceCover(true, "window-blur");
+            });
             licCoverElement2.addEventListener("pointerdown", function (pointerdownEvent3) {
                 pointerdownEvent3.preventDefault();
-                hideLicenceCover();
+                dismissLicenceCover();
             });
-            window.addEventListener("focus", hideLicenceCover);
-            window.addEventListener("pageshow", hideLicenceCover);
-            licCoverElement2.addEventListener("touchstart", hideLicenceCover, {
+            window.addEventListener("focus", dismissLicenceCover);
+            window.addEventListener("pageshow", dismissLicenceCover);
+            licCoverElement2.addEventListener("touchstart", dismissLicenceCover, {
                 'passive': true
             });
             document.addEventListener("visibilitychange", function () {
                 if (document.hidden) {
-                    showLicenceCover(true);
+                    showLicenceCover(true, "document-hidden");
                 } else {
+                    dismissLicenceCover();
+                }
+            });
+            var screenElement5 = document.getElementById("screen");
+            document.addEventListener("pointerdown", function (pointerdownEvent5) {
+                if (pointerdownEvent5.pointerType === "mouse" && !screenElement5.contains(pointerdownEvent5.target)) {
+                    showLicenceCover(true, "outside-click");
+                }
+            });
+            function checkInspectorState() {
+                var inspectorIsOpen = window.outerWidth - window.innerWidth > 250 ||
+                    window.outerHeight - window.innerHeight > 250;
+                if (!portraitOrientationQuery.matches) {
+                    if (pageLicenceIsEnabled) {
+                        hideLicenceCover(true);
+                    }
+                } else if (licenceCoverRequested && !pageLicenceIsEnabled) {
+                    showLicenceCover(true, "portrait-restored");
+                } else if (inspectorIsOpen && !inspectorSplashDismissed) {
+                    showLicenceCover(true, "inspector-open");
+                }
+                if (inspectorIsOpen) {
+                    inspectorWasDetected = true;
+                } else if (inspectorWasDetected) {
+                    inspectorWasDetected = false;
+                    inspectorSplashDismissed = false;
                     hideLicenceCover();
                 }
+            }
+            window.addEventListener("resize", checkInspectorState);
+            window.addEventListener("orientationchange", checkInspectorState);
+            if (window.visualViewport && window.visualViewport.addEventListener) {
+                window.visualViewport.addEventListener("resize", checkInspectorState);
+            }
+            if (portraitOrientationQuery.addEventListener) {
+                portraitOrientationQuery.addEventListener("change", checkInspectorState);
+            } else if (portraitOrientationQuery.addListener) {
+                portraitOrientationQuery.addListener(checkInspectorState);
+            }
+            window.setTimeout(checkInspectorState, 0x96);
+            new MutationObserver(checkInspectorState).observe(pageLicenceElement7, {
+                'attributes': true,
+                'attributeFilter': ['class']
             });
             if (!swGrabElement) {
                 return;
@@ -11457,7 +11565,7 @@
             swGrabElement.addEventListener("pointerdown", function (pointerdownEvent4) {
                 if (pageLicenceIsEnabled) {
                     pointerdownEvent4.preventDefault();
-                    hideLicenceCover();
+                    dismissLicenceCover();
                     return;
                 }
                 isPointerDown = true;
@@ -11477,7 +11585,7 @@
                         swGrabElement.setPointerCapture(pointermoveEvent3.pointerId);
                     } catch (error18) { }
                     pointermoveEvent3.preventDefault();
-                    showLicenceCover(true);
+                    showLicenceCover(true, "pull-down");
                 } else if (verticalDelta5 < -0xa || horizontalDelta5 > 15) {
                     isPointerDown = false;
                 }
